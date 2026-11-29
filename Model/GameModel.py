@@ -197,11 +197,11 @@ class GameModel:
         if self.isgameover:
             return
         if old_player > self.current_player:
+            if self.move_number >= self.max_turns:
+                self.isgameover = True
+                self.winner_id = None
+                return
             self.move_number += 1
-        if self.move_number > self.max_turns:
-            self.isgameover = True
-            self.winner_id = None
-            return
         self.board.clear_en_passants(self.current_player)
 
     def _move_figure(

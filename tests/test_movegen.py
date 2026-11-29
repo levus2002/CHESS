@@ -153,18 +153,6 @@ class TestMovegen(unittest.TestCase):
                 self.assertFalse(any(a.special == "en_passant"
                                      for a in self.moves(pawn)))    
         
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-
     def test_knight(self):
         knight = self.add_piece(3, 3, piece_type=Type.Knight)
         self.add_piece(1, 4)

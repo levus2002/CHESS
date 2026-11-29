@@ -135,7 +135,7 @@ class PlayerPanel(UIElement):
         player.Color = color_name
 
     def _format_time(self, milliseconds: int) -> str:
-        total_seconds = max(0, milliseconds // 1000)
+        total_seconds = max(0, (milliseconds + 999) // 1000)
         minutes, seconds = divmod(total_seconds, 60)
         return f"{minutes:02d}:{seconds:02d}"
     

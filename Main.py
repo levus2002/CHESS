@@ -15,12 +15,14 @@ from ui.statusbar import StatusBar
 from Controllers.ActionProvider import ActionProvider
 from Controllers.RandomPlayer import RandomPlayer
 import random
-from tkinter import Tk, filedialog
+from tkinter import Tk, filedialog, messagebox
 
 
 class App:
     FPS = 60
     AUTO_MOVE_DELAY = 500
+    MIN_WIDTH = 800
+    MIN_HEIGHT = 800
 
     def __init__(self,):
         pg.init()
@@ -40,7 +42,8 @@ class App:
 
         self.clock = pg.time.Clock()
         self.running = True
-
+        self.game_over_shown = False
+        
         # Autoplay
         self.action_providers: dict[int, ActionProvider] = {
             player_id: RandomPlayer()
@@ -63,6 +66,9 @@ class App:
             self.handle_events()
             self.update(dt)
             self.render()
+            
+            if self.game.isgameover and not self.game_over_shown:
+                self._show_game_over()
 
         pg.quit()
     
@@ -90,6 +96,14 @@ class App:
                 return
 
             if event.type == pg.VIDEORESIZE:
+                width = max(event.w, self.MIN_WIDTH)
+                height = max(event.h, self.MIN_HEIGHT)
+
+                if width != event.w or height != event.h:
+                    self.screen = pg.display.set_mode(
+                        (width, height), pg.RESIZABLE
+                    )
+
                 self._resize_ui()
                 continue
 
@@ -152,6 +166,7 @@ class App:
 
         self.game.new_game()
         self._clear_board_selection()
+        self.game_over_shown = False
 
         self.next_auto_move = (
             pg.time.get_ticks() + self.auto_move_delay
@@ -161,6 +176,60 @@ class App:
 
     def _clear_board_selection(self):
         self.board_panel._clear_selection()
+        
+        
+    def _show_game_over(self):
+        self.game_over_shown = True
+
+        def player_label(player_id: int) -> str:
+            player = self.game.players[player_id]
+            if player.Color is None:
+                return f"Player {player_id}"
+            return f"Player {player_id} ({player.Color.capitalize()})"
+
+        survivors = [
+            player_label(player_id)
+            for player_id, player in self.game.players.items()
+            if not player.IsDefeated
+        ]
+
+        defeated = [
+            player_label(player_id)
+            for player_id, player in self.game.players.items()
+            if player.IsDefeated
+        ]
+
+        if self.game.winner_id is not None:
+            winner = player_label(self.game.winner_id)
+            message = f"{winner} wins!"
+            self.status_bar.message = message
+        else:
+            message = "Draw!\n\nRemaining players:\n"
+            message += "\n".join(survivors)
+            self.status_bar.message = "Draw"
+
+        if defeated:
+            message += "\n\nDefeated players:\n"
+            message += "\n".join(defeated)
+
+        root = Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        
+        try:
+            messagebox.showinfo(
+                title="Game Over",
+                message=message,
+                parent=root,
+            )
+        finally:
+            root.destroy()
+            pg.event.clear([
+                pg.MOUSEBUTTONDOWN,
+                pg.MOUSEBUTTONUP,
+                pg.MOUSEMOTION,
+                pg.MOUSEWHEEL,
+            ])
 
     # --------------------------------------------------
     # Player controls
@@ -194,7 +263,8 @@ class App:
 
         root = Tk()
         root.withdraw()
-
+        root.attributes("-topmost", True)
+        
         try:
             path = filedialog.askopenfilename(
                 parent=root,
@@ -203,6 +273,12 @@ class App:
             )
         finally:
             root.destroy()
+            pg.event.clear([
+                pg.MOUSEBUTTONDOWN,
+                pg.MOUSEBUTTONUP,
+                pg.MOUSEMOTION,
+                pg.MOUSEWHEEL,
+            ])
 
         if not path:
             return

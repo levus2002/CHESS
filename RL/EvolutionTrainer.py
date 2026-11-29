@@ -186,9 +186,10 @@ class EvolutionTrainer:
                 "generation",
                 "best_fitness",
                 "average_fitness",
-                "benchmark_wins",
-                "benchmark_draws",
-                "benchmark_losses",
+                "evaluation_matches",
+                "evaluation_wins",
+                "evaluation_draws",
+                "evaluation_losses",
             ])
 
         for generation in range(1, generations + 1):
@@ -237,7 +238,17 @@ class EvolutionTrainer:
                 f"Best wins: {best.wins}/{best.matches_played}"
             )
 
-
+            with results_path.open("a", newline="", encoding="utf-8") as file:
+                writer = csv.writer(file)
+                writer.writerow([
+                    generation,
+                    best_fitness,
+                    average_fitness,
+                    best.matches_played,
+                    best.wins,
+                    best.draws,
+                    best.matches_played - best.wins - best.draws,
+                ])
             # Save the best model before reproduction.
             AgentStorage.save(
                 best.agent,
