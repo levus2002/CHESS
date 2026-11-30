@@ -61,7 +61,7 @@ def main():
             is_training = match_number <= training_matches
 
             if match_number == training_matches + 1:
-                AgentStorage.save(agent, "agents/dqn_800_repeat.pt")
+                AgentStorage.save(agent, "agents/dqn_800.pt")
                 dqn_provider.epsilon = 0.0
 
             result = runner.play_game()

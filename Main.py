@@ -16,7 +16,7 @@ from Controllers.ActionProvider import ActionProvider
 from Controllers.RandomPlayer import RandomPlayer
 import random
 from tkinter import Tk, filedialog, messagebox
-
+import pickle
 
 class App:
     FPS = 60
@@ -285,8 +285,10 @@ class App:
 
         try:
             agent = AgentStorage.load(path)
-        except (OSError, RuntimeError, ValueError) as error:
-            self.status_bar.message = f"Agent loading failed: {error}"
+        except (OSError, RuntimeError, ValueError,
+        EOFError, pickle.UnpicklingError) as error:
+            self.status_bar.message = "Agent loading failed: Invalid model file."
+            print(f"Agent loading failed: {error}")
             return
 
         player.agent = agent

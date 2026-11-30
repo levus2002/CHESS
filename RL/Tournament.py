@@ -13,7 +13,7 @@ from RL.MatchRunner import MatchRunner
 
 
 class Tournament:
-    def __init__(self, device="cuda", epsilon=0.0, seed=42):
+    def __init__(self, device="cpu", epsilon=0.0, seed=42):
         self.device = device
         self.epsilon = epsilon
         self.seed = seed
@@ -137,43 +137,20 @@ class Tournament:
 
 def main():
     tournament = Tournament(
-        device="cuda",
+        device = "cuda" if torch.cuda.is_available() else "cpu",
         epsilon=0.02,
         seed=42,
     )
 
     tournament.evaluate(
         agents=[
-            "agents/evolution/trial_006/generation_001_best.pt",
-
-            "agents/evolution/trial_006/generation_002_best.pt",
-
-            "agents/evolution/trial_007/generation_003_best.pt",
-            
-            "agents/evolution/trial_007/generation_004_best.pt",
-
-            "agents/evolution/trial_008/generation_002_best.pt",
-
-            "agents/evolution/trial_010/generation_003_best.pt",
-            
-            "agents/evolution/trial_009/generation_001_best.pt",
-
-            "agents/evolution/trial_009/generation_003_best.pt",
-
-            "agents/evolution/trial_004/generation_010_best.pt",
-            
-            "agents/evolution/trial_004/generation_007_best.pt",
-
-            "agents/evolution/trial_011/generation_002_best.pt",
-            
-            "agents/evolution/trial_013/generation_003_best.pt",
-            "agents/evolution/trial_012/generation_003_best.pt",
-            "agents/evolution/trial_013/generation_004_best.pt",
-            "agents/evolution/trial_014/generation_003_best.pt",
-            "agents/evolution/trial_012/generation_001_best.pt",
-
+            "agents/hall_of_fame/t6g1.pt",
+            "agents/hall_of_fame/t7g4.pt",
+            "agents/hall_of_fame/t8g2.pt",
+            "agents/hall_of_fame/t11g2.pt",
+            "agents/hall_of_fame/t14g3.pt",
         ],
-        output_path="agents/evolution/tournaments/bestchangedbig002results.csv",
+        output_path="agents/evolution/tournaments/results.csv",
     )
 
 

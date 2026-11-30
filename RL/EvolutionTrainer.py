@@ -284,10 +284,10 @@ class EvolutionTrainer:
 
 def main():
     evolution = EvolutionTrainer(
-        base_model_path="agents/evolution/trial_006/generation_001_best.pt",
+        base_model_path="agents/hall_of_fame/t6g1.pt",
         population_size=16,
         mutation_std=0.002,
-        device="cuda",
+        device = "cuda" if torch.cuda.is_available() else "cpu",
     )
 
     evolution.train(
