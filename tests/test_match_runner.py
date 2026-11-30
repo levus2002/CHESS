@@ -36,6 +36,7 @@ class TestMatchRunner(unittest.TestCase):
         first, last = result.experiences[1]
         self.assertFalse(first.done)
         self.assertEqual(first.reward, 0.0)
+        assert first.next_state is not None
         np.testing.assert_array_equal(first.next_state, last.state)
         self.assertTrue(any(np.array_equal(a, last.action) for a in first.next_actions))
         # The next state must include all four players' preceding moves.
